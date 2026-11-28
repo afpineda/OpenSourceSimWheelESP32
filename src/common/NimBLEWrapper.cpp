@@ -131,7 +131,7 @@ void BLEAdvertising::start()
 {
     assert(BLEDevice::ready);
     assert(!_connected);
-#if CONFIG_BT_NIMBLE_EXT_ADV
+#if CONFIG_BT_NIMBLE_EXT_ADV || MYNEWT_VAL_BLE_EXT_ADV
     constexpr uint8_t advertising_instance = 0;
     if (!ble_gap_ext_adv_active(advertising_instance))
     {
@@ -161,7 +161,7 @@ void BLEAdvertising::start()
 
 void BLEAdvertising::stop() noexcept
 {
-#if CONFIG_BT_NIMBLE_EXT_ADV
+#if CONFIG_BT_NIMBLE_EXT_ADV || MYNEWT_VAL_BLE_EXT_ADV
     ApiResult rc = ble_gap_ext_adv_stop(0);
 #else
     ApiResult rc = ble_gap_adv_stop();
@@ -182,6 +182,13 @@ void BLEAdvertising::disconnect() noexcept
     }
     else
         log_i("BLEAdvertising::disconnect(): not connected anyway");
+}
+
+bool connHandleNotFound(uint16_t handle)
+{
+    ble_gap_conn_desc conn_info{};
+    int rc = ble_gap_conn_find(handle, &conn_info);
+    return (rc != 0);
 }
 
 int BLEAdvertising::ble_gap_event_fn(ble_gap_event *event, void *arg)
@@ -221,10 +228,17 @@ int BLEAdvertising::ble_gap_event_fn(ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_ADV_COMPLETE:
         log_d("GAP event: advertising complete");
         break;
+    case BLE_GAP_EVENT_IDENTITY_RESOLVED:
+        log_d("GAP event: BLE_GAP_EVENT_IDENTITY_RESOLVED");
+        if (connHandleNotFound(event->identity_resolved.conn_handle))
+            return BLE_ATT_ERR_INVALID_HANDLE;
+        break;
     case BLE_GAP_EVENT_ENC_CHANGE:
         log_d(
             "GAP event: BLE_GAP_EVENT_ENC_CHANGE. Status %u",
             event->enc_change.status);
+        if (connHandleNotFound(event->enc_change.conn_handle))
+            return BLE_ATT_ERR_INVALID_HANDLE;
         break;
     case BLE_GAP_EVENT_PASSKEY_ACTION:
         log_d("GAP event: BLE_GAP_EVENT_PASSKEY_ACTION");
@@ -283,10 +297,13 @@ int BLEAdvertising::ble_gap_event_fn(ble_gap_event *event, void *arg)
         // The connection handle is unknown
         return BLE_GAP_REPEAT_PAIRING_IGNORE;
     }
+    break;
     case BLE_GAP_EVENT_PHY_UPDATE_COMPLETE:
         log_i("GAP event: new PHY: rx=%d, tx=%d",
               event->phy_updated.rx_phy,
               event->phy_updated.tx_phy);
+        if (connHandleNotFound(event->phy_updated.conn_handle))
+            return BLE_ATT_ERR_INVALID_HANDLE;
         break;
     default:
         log_d("GAP event: %d", event->type);
@@ -306,7 +323,7 @@ void BLEAdvertising::init()
     // "legacy" and "extended".
     // The programmer can not choose as it depends
     // on the Arduino-ESP32 build options.
-#if CONFIG_BT_NIMBLE_EXT_ADV
+#if CONFIG_BT_NIMBLE_EXT_ADV || MYNEWT_VAL_BLE_EXT_ADV
     // Cores based on ESP-IDF 6.x have extended advertising enabled,
     // so "legacy" advertising is not supported.
 
@@ -476,7 +493,7 @@ void BLEAdvertising::init()
     }
     else
         log_i("BLE: Device name is empty (not advertised)");
-#endif // CONFIG_BT_NIMBLE_EXT_ADV
+#endif // CONFIG_BT_NIMBLE_EXT_ADV || MYNEWT_VAL_BLE_EXT_ADV
 }
 
 #pragma GCC diagnostic pop
