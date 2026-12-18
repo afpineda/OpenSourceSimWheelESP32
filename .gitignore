@@ -66,6 +66,7 @@ src/lib/
 src/lib64/
 src/logs/
 src/pyvenv.cfg
-# other
-debug/
 
+# Other (project-specific)
+debug/
+force.h2zero

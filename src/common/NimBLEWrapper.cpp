@@ -51,7 +51,7 @@
 #include "esp32-hal-alloc-ble-mem.h"
 #endif
 
-#if CONFIG_NIMBLE_ENABLED
+#if CONFIG_NIMBLE_ENABLED && !__has_include("force.h2zero")
 // Using NimBLE from the Arduino-ESP32 core
 
 #include "nimble/nimble_port.h"          // nimble_port_init() and others
@@ -528,9 +528,6 @@ void BLEDevice::init(const std::string &deviceName)
 #if CONFIG_IDF_TARGET_ESP32
     bt_cfg.mode = ESP_BT_MODE_BLE;
     bt_cfg.ble_max_conn = 1;
-#else
-    // The compiler should not enter here
-#error You are using an Arduino-ESP32 core without NimBLE support. Please, update.
 #endif // CONFIG_IDF_TARGET_ESP32
 
     ESP_ERROR_CHECK(esp_bt_controller_init(&bt_cfg));

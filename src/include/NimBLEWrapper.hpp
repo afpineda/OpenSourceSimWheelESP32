@@ -33,7 +33,7 @@
 
 #include "esp32-hal-log.h" // Logging
 
-#if CONFIG_NIMBLE_ENABLED
+#if CONFIG_NIMBLE_ENABLED && !__has_include("force.h2zero")
 // Using NimBLE from the Arduino-ESP32 core
 
 #include "host/ble_att.h"  // ATT layer

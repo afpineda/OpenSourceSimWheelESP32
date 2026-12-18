@@ -120,6 +120,13 @@ For example (equivalent to the previous example):
 #define BLE_CUSTOM_PID 32
 ```
 
+> [!NOTE]
+>
+> Your custom VID (only) **will be ignored** when having USB connectivity
+> to mitigate the chances of fooling your operating system
+> into loading a wrong device driver.
+> When having USB connectivity, the licensed Expressif's VID is always used.
+
 ## USB connectivity
 
 If your device uses USB connectivity,
