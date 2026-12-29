@@ -125,7 +125,7 @@ thus not requiring a translation unit.
 | firmware.cpp               | Firmware initialization                                                                   |
 | HAL.cpp                    | Underlying ESP-IDF API                                                                    |
 | hid_USB_BLE.cpp            | Underlying HID stack or wrapper                                                           |
-| hidCommon.cpp              | Features available through the companion app or SimHub (see note)                         |
+| hidCommon.cpp              | Features available through the companion app or SimHub                                    |
 | InputHardware.cpp          | Input hardware design                                                                     |
 | inputHub.cpp               | Device operation through specific button press combinations                               |
 | inputMap.cpp               | Firmware-defined or user-defined input numbers                                            |
@@ -886,7 +886,7 @@ The bit-oriented queue shows the following properties:
 - Unnoticeable memory footprint.
 - Size for 64 rotation events.
   If the queue were full, latest events would be discarded.
-- Since each rotary is polled every 50 ms,
+- Since each rotary is polled very often,
   it is unlikely for the queue to get full.
 
 ## About automatic shutdown
