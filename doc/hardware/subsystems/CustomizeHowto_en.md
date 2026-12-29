@@ -610,7 +610,7 @@ But ⚠️ **take the following into account** ⚠️:
 - However, values below 30 ms will increase system sensitiveness to
   very short button clicks.
 
-- Button clicks may go undetected when using values higher than 50 ms.
+- Some button clicks may go undetected when using values higher than 50 ms.
 
 - However, high values may increase the performance of the output hardware
   (pixel/telemetry display) if you have it.
