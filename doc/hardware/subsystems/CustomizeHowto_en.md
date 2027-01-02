@@ -607,7 +607,7 @@ But ⚠️ **take the following into account** ⚠️:
 
 - Very low values may cause thread starvation and lower the system performance.
 
-- However, values below 30 ms will increase system sensitiveness to
+- However, values below 50 ms will increase system sensitiveness to
   very short button clicks.
 
 - Some button clicks may go undetected when using values higher than 50 ms.
@@ -617,6 +617,7 @@ But ⚠️ **take the following into account** ⚠️:
   The CPU is less stressed.
 
 - Rotary encoders are also affected by this parameter.
+  The "pulse width" is proportional to the polling interval.
   If you lower the polling interval, you may need to increase the "pulse width"
   using the companion app.
 
